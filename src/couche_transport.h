@@ -43,4 +43,29 @@ typedef struct paquet_s {
 *--------------------------------------*/
 int dans_fenetre(unsigned int inf, unsigned int pointeur, int taille);
 
+/* Mes fonctions */
+
+/*--------------------------------------*
+* Fonction somme de contrôle            *
+*--------------------------------------*/
+
+uint8_t generer_somme_controle(paquet_t * paquet);
+
+/*--------------------------------------*
+* Fonction construction de paquet       *
+*--------------------------------------*/
+
+void construire_paquet(paquet_t * paquet, uint8_t type, uint8_t taille_msg, unsigned char * message, uint8_t num_seq);
+
+/*--------------------------------------*
+* Fonction incrémentation num seq       *
+*--------------------------------------*/
+
+int inc(int num, int modulo);
+
+/*--------------------------------------*
+* Vérifier somme controle               *
+*--------------------------------------*/
+
+int verifier_somme_controle(paquet_t paquet);
 #endif
