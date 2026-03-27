@@ -50,7 +50,7 @@ int main (int argc, char* argv[]){
 
     printf("[TRP] Initialisation reseau : OK.\n");
     printf("[TRP] Debut execution protocole transport V3 côté émetteur.\n");
-
+    int nb_retrans = 0;
     /* On récupere le mmessage de la couche application*/
     
 
@@ -84,23 +84,25 @@ int main (int argc, char* argv[]){
 
             if(fin && borne_inf == curseur) break;
             evt = attendre();
-            int nb_retrans = 0;
+            
             //reçoit un ACK
             if(evt == PAQUET_RECU){
                 de_reseau(&pack);
                 if(dans_fenetre(borne_inf,pack.num_seq,win_size) && verifier_somme_controle(pack)){
                     //on décale la fenetre de façon cumulative
                     borne_inf = inc(pack.num_seq,NUMEROTATION);
+                    nb_retrans=0;
                     //on arrete le timer
                     arret_temporisateur();
                     if(curseur != borne_inf){
                         depart_temporisateur(MAX_TIME);
                     }
+                    
                 }
             }else{//retransmission avec go back N
                 if (fin) {
                     nb_retrans++;
-                    if (nb_retrans++ >= MAX_RETRANS) {
+                    if (nb_retrans >= MAX_RETRANS) {
                         printf("[TRP] Dernier ACK probablement perdu -> arrêt après %d timeouts.\n", nb_retrans);
                         return 1; // ou return 0/1 selon consigne
                     }
