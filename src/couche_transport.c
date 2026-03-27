@@ -64,8 +64,7 @@ void construire_paquet(paquet_t * paquet, uint8_t type, uint8_t taille_msg, unsi
 *--------------------------------------*/
 
 int inc(int num, int modulo){
-    num += (num % modulo);
-    return num;
+    return (num + 1)%modulo;
 }
 
 /*--------------------------------------*

@@ -94,4 +94,10 @@ void arret_temporisateur();
  ****************************************************************/
 int attendre();
 
+/*********************************************************
+ * Vérification si le timer numéro n est en marche       *
+ * Retour :  1 si le timer numéro n est en route         *
+ *           0 sinon                                     *
+ *********************************************************/
+int test_temporisateur(int n);
 #endif

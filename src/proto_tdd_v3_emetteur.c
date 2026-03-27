@@ -31,6 +31,7 @@ int main (int argc, char* argv[]){
     int curseur = 0;// curseur de la fenetre d'émission
     int borne_inf = 0;
     int fin = 0;
+    int new_base;
     
 
     //taille fenetre passé en argv[1]
@@ -68,7 +69,7 @@ int main (int argc, char* argv[]){
             printf("Contructions du paquet...\n");
             construire_paquet(&tab_p[curseur],DATA,taille_msg,message,curseur);
             printf("Paquet construit\n");
-            printf("On envoie le paquet\n");
+            printf("On envoie le paquet %d\n",curseur);
             //envoie le paquet designé par le curseur
             vers_reseau(&tab_p[curseur]);
             printf("Paquet envoyé!\n");
@@ -79,7 +80,9 @@ int main (int argc, char* argv[]){
                 depart_temporisateur(MAX_TIME);
             }
             curseur = inc(curseur,NUMEROTATION);
-            }  
+            printf("[S] next after inc = %d\n", curseur);
+            }
+            
         } else{// on ne peut plus envoyer
 
             if(fin && borne_inf == curseur) break;
@@ -88,16 +91,21 @@ int main (int argc, char* argv[]){
             //reçoit un ACK
             if(evt == PAQUET_RECU){
                 de_reseau(&pack);
-                if(dans_fenetre(borne_inf,pack.num_seq,win_size) && verifier_somme_controle(pack)){
+                new_base = inc(pack.num_seq,NUMEROTATION);
+                printf("[S] curseur after inc = %d\n", curseur);
+                printf("[S] base=%d next=%d recv ACK(type=%d, num=%d) new_base=%d\n",
+                    borne_inf, curseur, pack.type, pack.num_seq, new_base);
+                if((ACK == pack.type) && dans_fenetre(borne_inf,new_base,win_size + 1) && verifier_somme_controle(pack)){
+                    printf("On a récu l'ACK %d\n", pack.num_seq);
+                    printf("[S] ACK accepté -> base devient %d\n", new_base);
                     //on décale la fenetre de façon cumulative
-                    borne_inf = inc(pack.num_seq,NUMEROTATION);
-                    nb_retrans=0;
+                    borne_inf = new_base;
+                    nb_retrans = 0;
                     //on arrete le timer
                     arret_temporisateur();
-                    if(curseur != borne_inf){
+                    if(curseur != borne_inf && !test_temporisateur(1)){
                         depart_temporisateur(MAX_TIME);
                     }
-                    
                 }
             }else{//retransmission avec go back N
                 if (fin) {
